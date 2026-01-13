@@ -1,0 +1,183 @@
+# PC-FXGA GMAKER SDK Documentation
+
+**NEC PC-FXGA Development Kit - English Translation**
+
+**GMAKER Starter Kit (Ver.1.1)** - NEC Home Electronics, Ltd., May 30, 1996
+
+This documentation has been translated from the original Japanese Shift-JIS encoded files to English Markdown.
+
+---
+
+## System Overview
+
+The PC-FXGA is a development board that plugs into a DOS/V PC's ISA bus, providing the complete PC-FX console hardware for game development.
+
+### Block Diagram
+
+```
++------------------------------------------------------------------+
+|                         DOS/V ISA Bus                             |
++----------------------------------+-------------------------------+
+                                   |
+                            +------+------+
+                            |    G/A      |
+                            | (uPD65641)  |
+                            |  Gate Array |
+                            +------+------+
+                                   |
+     +-----------------------------+-----------------------------+
+     |                             |                             |
++----+----+                  +-----+-----+                 +-----+-----+
+|   MPU   |                  |    ROM    |                 |   MRAM    |
+|  V810   |                  |  1 MByte  |                 |  2 MBytes |
++---------+                  +-----------+                 +-----------+
+     |
+     +------------------+------------------+------------------+
+     |                  |                  |                  |
++----+----+       +-----+-----+      +-----+-----+      +-----+-----+
+| HuC6272 |       | HuC6270   |      | HuC6261   |      | HuC6230   |
+|  (King) |       |   #0,#1   |      |   (VCE)   |      |  (Sound)  |
++----+----+       +-----+-----+      +-----+-----+      +-----+-----+
+     |                  |                  |                  |
++----+----+       +-----+-----+            |            Audio OUT
+|  KRAM   |       |   VRAM    |            |
+| 1 MByte |       |   #0,#1   |            |
++---------+       +-----------+            |
+                                     +-----+-----+
++----+----+                          |  HuC6273  |
+| HuC6271 |                          |   (3D)    |
+|  (RRAM) |                          +-----+-----+
++---------+                                |
+     |                               +-----+-----+
+Video OUT <--------------------------| Display   |
+                                     | Buffer    |
+                                     | #0, #1    |
+                                     +-----------+
+                                           |
+                                     +-----+-----+
+                                     | Texture   |
+                                     | Buffer    |
+                                     | 1 MByte   |
+                                     +-----------+
+```
+
+### Hardware Components
+
+| Component | Function | Documentation |
+|-----------|----------|---------------|
+| **V810 (MPU)** | 32-bit RISC CPU @ 21.477272 MHz | |
+| **ROM** | System ROM containing IPL and fonts | [ROM Font](hardware/ROM-Font.md) |
+| **MRAM** | Main RAM for program and data (2 MB) | |
+| **[G/A (uPD65641)](hardware/FXGA-Architecture.md)** | Gate array - system controller with timer, MMC, IOC, ITC | [Board Specs](hardware/FXGA-Board.md) |
+| **[HuC6272 (KING)](hardware/HuC6272-KING.md)** | Video display processor, SCSI controller, data sequencer | |
+| **[HuC6270](hardware/HuC6270-VDC.md)** | Video display controllers (2 units) | |
+| **[HuC6261 (VCE)](hardware/HuC6261-VideoEncoder.md)** | Video color encoder and effector | |
+| **[HuC6230](hardware/HuC6230-Sound.md)** | Sound controller (ADPCM + PSG) | |
+| **[HuC6271](hardware/HuC6271-VCE.md)** | Rainbow RAM controller | |
+| **[HuC6273](hardware/HuC6273-3DGPU.md)** | 3D graphics processor | |
+| **KRAM** | King RAM for HuC6272 (1 MB) | |
+| **VRAM** | Video RAM for HuC6270 | |
+| **RRAM** | Rainbow RAM for HuC6271 | |
+| **Display Buffer** | Frame buffers for HuC6273 | |
+| **Texture Buffer** | Texture memory for HuC6273 (1 MB) | |
+
+**Reference:** [Terminology](hardware/Terminology.md) | [Development Manual Plus](hardware/Development-Manual-Plus.md)
+
+---
+
+## Development Tools
+
+### Compiler/Assembler/Linker
+- [FXCC C Compiler](tools/FXCC-Compiler.md) - V810 C compiler
+- [FXAS Assembler](tools/FXAS-Assembler.md) - V810 assembler
+- [FXLK Linker](tools/FXLK-Linker.md) - Object file linker
+- [FXLIB Librarian](tools/FXLIB-Librarian.md) - Library archive manager
+- [FXDB Debugger](tools/FXDB-Debugger.md) - Source-level debugger
+
+### Data Converters
+- [AGD2AGC](tools/AGD2AGC-Converter.md) - Geometry data to command packets
+- [AID2AIC](tools/AID2AIC-Converter.md) - Image data to command packets
+- [AGDL2S](tools/AGDL2S-Converter.md) - Triangle list to strip converter
+- [B2K](tools/B2K-BMPConverter.md) - BMP to HuC6272 image converter
+
+### Utilities
+- [AGDDISP](tools/AGDDISP-Viewer.md) - 3D model viewer
+- [MIXPLAY](tools/MIXPLAY-Player.md) - MIX video file player
+- [NXCD2](tools/NXCD2-CDEmulator.md) - CD-ROM emulator
+
+---
+
+## Libraries
+
+### Graphics Libraries
+- [LIBAGL](libraries/LIBAGL-3DGraphics.md) - High-level 3D graphics (AGL)
+- [LIBASL](libraries/LIBASL-Sprites.md) - Sprite library (ASL)
+- [LIBFARL](libraries/LIBFARL-LowLevel.md) - Low-level HuC6273 access (FARL)
+- [VLIB](libraries/VLIB-Video.md) - Video/display library
+- [LIBM HuC6272](libraries/LIBM-HuC6272.md) - HuC6272 KING screen/drawing library
+
+### System Libraries
+- [STARTUP](libraries/STARTUP-Init.md) - Startup and initialization
+- [PIOLIB](libraries/PIOLIB-ParallelIO.md) - Parallel I/O library
+- [FILELIB](libraries/FILELIB-FileSystem.md) - File system library
+- [SCDEV](libraries/SCDEV-SCSI.md) - SCSI/CD-ROM library
+- [MOUSELIB](libraries/MOUSELIB-Mouse.md) - Mouse input library
+- [INTLIB](libraries/INTLIB-Interrupts.md) - Interrupt control library
+- [ADPCM](libraries/ADPCM-Control.md) - ADPCM audio control library
+- [COMMON](libraries/COMMON-Functions.md) - Common utility functions
+
+---
+
+## File Format Specifications
+
+- [AGD File Format](file-formats/AGD-GeometryData.md) - 3D geometry data
+- [AID File Format](file-formats/AID-ImageData.md) - Image/texture data
+- [ACD File Format](file-formats/ACD-ColorMap.md) - Color map data
+- [ATT File Format](file-formats/ATT-TextureTag.md) - Texture tag files
+
+---
+
+## Device Drivers
+
+- [PCFXPIO.SYS](drivers/PCFXPIO-ParallelDriver.md) - Parallel interface driver
+- [TGFX.SYS](drivers/TGFX-SCSIDriver.md) - SCSI interface driver
+
+---
+
+## Sample Code
+
+- [Sample Programs](samples.md) - Complete sample documentation including:
+  - **BULLY OFF** - Full game sample with source code, flow diagrams, and memory maps
+  - **AGL Samples** - 3D graphics library demos (cube rotation, camera control, lighting)
+  - **ASL Samples** - Sprite library demos (rotation, zoom, wave effects)
+  - **FARL Samples** - Low-level HuC6273 graphics demos
+  - **ADPCM Samples** - Audio playback with PCM data collection
+  - **PLUS Kit Samples** - CD emulator, PSG driver, mouse input, MIX video player
+
+---
+
+## Quick Start
+
+### Build a Simple Program
+
+```batch
+fxcc -O2 -I../include -c main.c
+fxas -o startup.o startup.s
+fxlk /cseg+code:8000,8000 /dseg+data:40000,40000 -o program.ex main.o startup.o ../lib/libm.a
+```
+
+### Required Startup Files
+- `_STARTUP.O` - Must always be linked first
+- `_STACK.O` - Stack initialization
+
+### Memory Map
+| Segment | Address | Description |
+|---------|---------|-------------|
+| cseg | 0x8000 | Code segment |
+| dseg | 0x40000 | Data segment |
+| bseg | 0xD0000 | BSS segment |
+
+---
+
+*Documentation translated from Japanese by Claude Code*
+*(C) 1995-1996 Hudson Soft / Kubota Corporation / NEC Home Electronics*
